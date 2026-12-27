@@ -6,3 +6,4 @@ timezonefinder==9.0.0
 httpx==0.28.1
 pydantic==2.13.5
 psycopg[binary]==3.2.9
+cryptography==45.0.7

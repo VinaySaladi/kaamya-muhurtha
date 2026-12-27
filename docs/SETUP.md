@@ -36,7 +36,7 @@ Hosting: a small server (Render "starter", Railway or similar) is about USD 7–
 ```bash
 cp .env.example .env              # fill in the keys
 pip install -r requirements-dev.txt
-python -m pytest                  # 60 tests: panchang accuracy, rule invariants, full API flow
+python -m pytest                  # panchang accuracy, muhurtham rules and API, jyotish engine, word rules and API
 uvicorn app.main:app --port 8080  # http://localhost:8080/docs
 ```
 Docker and `render.yaml` are included. Point a subdomain such as `muhurtha-api.thevaidikgroup.com` at it.

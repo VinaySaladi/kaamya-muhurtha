@@ -21,10 +21,14 @@ from .acharya import agent
 from .acharya.prompt import GREETING
 from .config import settings
 from .rules.engine import ENGINE_VERSION
+from .jyotish import routes as jyotish
 
 logging.basicConfig(level=logging.INFO)
 app = FastAPI(title="Kaamya Muhurtha API", version=ENGINE_VERSION,
-              description="Muhurtham engine + Kaamya Acharya for the Kaamya app (Vaidikya Technologies Pvt Ltd).")
+              description="Muhurtham and Jyotish engines + Kaamya Acharya for the Kaamya app (Vaidikya Technologies Pvt Ltd).")
+app.include_router(jyotish.router, tags=["jyotish"])
+app.add_exception_handler(jyotish.Bad, jyotish.bad_handler)
+app.router.on_startup.append(jyotish.startup)
 
 
 # ---------------------------------------------------------------- auth
@@ -49,7 +53,8 @@ LANG = "^(en|te|hi|mr)$"
 
 @app.get("/health")
 def health():
-    return {"ok": True, "engine_version": ENGINE_VERSION, "review_mode": not settings.auto_approve}
+    return {"ok": True, "engine_version": ENGINE_VERSION, "review_mode": not settings.auto_approve,
+            "jyotish": jyotish.cfg.enabled, "jyotish_test_site": jyotish.cfg.enabled and jyotish.cfg.test_mode, "ai": bool(settings.anthropic_api_key)}
 
 
 @app.get("/v1/events", dependencies=[Depends(app_auth)])
