@@ -684,7 +684,7 @@ def _open() -> bool:
         return False
     if not ok:
         cfg.enabled = False
-        cfg.problems.append("KAAMYA_DATA_KEY does not match the key this database was created with. "
+        cfg.problems.append("KAAMYA_DATA_KEY (or KAAMYA_API_KEY, if no data key is set) does not match the key this database was created with. "
                             "Put the original key back; stored requests and readings can't be opened without it")
         log.error("Jyotish is off: %s", "; ".join(cfg.problems))
     return True

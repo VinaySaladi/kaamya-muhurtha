@@ -4,7 +4,7 @@ The muhurtham service for the **Kaamya** app (Vaidikya Technologies Pvt Ltd · T
 
 A family chats with **Kaamya Acharya** in English, Telugu, Hindi or Marathi. The Acharya asks only what that event needs, a panchang engine calculates the muhurthams, and a senior pandit approves them before the family sees 2–3 verified options with explanations in their own language.
 
-The same service also runs **Jyotish** (astrology readings): the engine calculates the birth chart, Claude drafts a reading from chart facts, and an astrologer corrects and approves it before the customer sees it. It shares the keys, database and Claude account, and stays off until `KAAMYA_DATA_KEY` is set. See `docs/JYOTISH.md`.
+The same service also runs **Jyotish** (astrology readings): the engine calculates the birth chart, Claude drafts a reading from chart facts, and an astrologer corrects and approves it before the customer sees it. It shares the keys, database and Claude account, and is on once `KAAMYA_API_KEY` has at least 20 characters. See `docs/JYOTISH.md`.
 
 ## Why it's accurate
 

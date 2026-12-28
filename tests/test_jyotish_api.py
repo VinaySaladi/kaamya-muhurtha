@@ -242,6 +242,18 @@ def test_config_problems_switch_jyotish_off():
                                               "KAAMYA_JYOTISH_REVIEWERS": "A:short"}).problems)
 
 
+def test_without_a_data_key_the_api_key_provides_one():
+    x = jc.load({"KAAMYA_API_KEY": KEY})
+    assert x.enabled and len(x.data_key) == 32
+    assert x.data_key == jc.load({"KAAMYA_API_KEY": KEY, "KAAMYA_DATA_KEY": " "}).data_key, "must be the same after every restart"
+    assert x.data_key != jc.load({"KAAMYA_API_KEY": KEY + "x"}).data_key
+    own = jc.load({"KAAMYA_API_KEY": KEY, "KAAMYA_DATA_KEY": base64.b64encode(b"x" * 32).decode()})
+    assert own.data_key == b"x" * 32, "a data key that is set always wins"
+    for bad in ({"KAAMYA_API_KEY": "short"}, {"KAAMYA_API_KEY": "change-me-app-backend-key"},
+                {"KAAMYA_API_KEY": KEY, "KAAMYA_DATA_KEY": "mistyped"}):
+        assert not jc.load(bad).enabled
+
+
 def test_repeated_wrong_codes_blocked(c):
     for i in range(12):
         call(c, f"wrongcode{i}", "/me")

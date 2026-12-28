@@ -1,8 +1,10 @@
-"""Jyotish settings from environment variables. Jyotish stays switched off, and the rest of the service
-keeps working, until KAAMYA_DATA_KEY is set."""
+"""Jyotish settings from environment variables. If they are incomplete, Jyotish stays switched off
+and the rest of the service keeps working."""
 from __future__ import annotations
 
 import base64
+import hashlib
+import hmac
 import os
 from dataclasses import dataclass, field
 
@@ -15,6 +17,12 @@ def _people(s: str, role: str) -> list[dict]:
             name, _, code = x.rpartition(":")
             out.append({"name": name.strip(), "code": code.strip(), "role": role})
     return out
+
+
+def _derived_key(api_key: str) -> bytes:
+    """The encryption key when KAAMYA_DATA_KEY isn't set. It depends only on KAAMYA_API_KEY, so changing
+    that key makes stored readings unreadable. Never change this function: it would do the same."""
+    return hmac.new(api_key.encode(), b"kaamya/jyotish/data-key/v1", hashlib.sha256).digest()
 
 
 @dataclass
@@ -35,15 +43,18 @@ class JyotishConfig:
 
 def load(env=os.environ) -> JyotishConfig:
     c = JyotishConfig()
-    raw = env.get("KAAMYA_DATA_KEY", "")
-    if not raw:
-        c.problems.append("KAAMYA_DATA_KEY is not set, so Jyotish is switched off")
-        return c
-    try:
-        c.data_key = base64.b64decode(raw, validate=True)
-    except Exception:
-        c.data_key = b""
-    if len(c.data_key) != 32:
+    raw = env.get("KAAMYA_DATA_KEY", "").strip()
+    api_key = env.get("KAAMYA_API_KEY", "")
+    if raw:
+        try:
+            c.data_key = base64.b64decode(raw, validate=True)
+        except Exception:
+            c.data_key = b""
+    elif api_key.startswith("change-me"):
+        c.problems.append("KAAMYA_API_KEY is still the example value")
+    else:
+        c.data_key = _derived_key(api_key)
+    if raw and len(c.data_key) != 32:
         c.problems.append("KAAMYA_DATA_KEY must be 32 random bytes in base64 (run: python -m app.jyotish.keys)")
     c.test_mode = env.get("KAAMYA_JYOTISH_TEST_MODE", "false").strip().lower() in ("1", "true", "yes", "on")
     c.people = _people(env.get("KAAMYA_JYOTISH_ADMINS", ""), "admin") + _people(env.get("KAAMYA_JYOTISH_REVIEWERS", ""), "reviewer")
@@ -51,7 +62,7 @@ def load(env=os.environ) -> JyotishConfig:
         c.problems.append("Every tester needs the form Name:code, with a code of at least 8 characters")
     if len({p["code"] for p in c.people}) != len(c.people) or len({p["name"] for p in c.people}) != len(c.people):
         c.problems.append("Tester names and access codes must all be different")
-    if len(env.get("KAAMYA_API_KEY", "")) < 20:
+    if len(api_key) < 20:
         c.problems.append("KAAMYA_API_KEY must be at least 20 characters for Jyotish")
     if env.get("KAAMYA_WEBHOOK_URL") and len(env.get("KAAMYA_WEBHOOK_SECRET", "")) < 20:
         c.problems.append("KAAMYA_WEBHOOK_SECRET must be at least 20 characters when a webhook is set")

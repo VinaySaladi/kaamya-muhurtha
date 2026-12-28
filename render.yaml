@@ -23,7 +23,7 @@ services:
         value: "false"
       - key: KAAMYA_DB_PATH
         value: /data/kaamya_muhurtha.db
-      # Jyotish (see docs/JYOTISH.md). Off until KAAMYA_DATA_KEY is set: python -m app.jyotish.keys
+      # Jyotish (see docs/JYOTISH.md). KAAMYA_DATA_KEY is optional: without it the key comes from KAAMYA_API_KEY
       - key: KAAMYA_DATA_KEY
         sync: false
       - key: KAAMYA_JYOTISH_TEST_MODE   # "true" only on a test server
