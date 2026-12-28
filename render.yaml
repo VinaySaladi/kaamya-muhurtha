@@ -23,6 +23,15 @@ services:
         value: "false"
       - key: KAAMYA_DB_PATH
         value: /data/kaamya_muhurtha.db
+      # Jyotish (see docs/JYOTISH.md). Off until KAAMYA_DATA_KEY is set: python -m app.jyotish.keys
+      - key: KAAMYA_DATA_KEY
+        sync: false
+      - key: KAAMYA_JYOTISH_TEST_MODE   # "true" only on a test server
+        value: "false"
+      - key: KAAMYA_JYOTISH_ADMINS
+        sync: false
+      - key: KAAMYA_JYOTISH_REVIEWERS
+        sync: false
       - key: KAAMYA_DATABASE_URL     # optional: Supabase Postgres instead of the SQLite file
         sync: false
       - key: KAAMYA_WEBHOOK_URL      # Kaamya Node API: https://<api>/api/v1/webhooks/muhurtha

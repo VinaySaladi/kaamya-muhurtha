@@ -4,6 +4,8 @@ The muhurtham service for the **Kaamya** app (Vaidikya Technologies Pvt Ltd · T
 
 A family chats with **Kaamya Acharya** in English, Telugu, Hindi or Marathi. The Acharya asks only what that event needs, a panchang engine calculates the muhurthams, and a senior pandit approves them before the family sees 2–3 verified options with explanations in their own language.
 
+The same service also runs **Jyotish** (astrology readings): the engine calculates the birth chart, Claude drafts a reading from chart facts, and an astrologer corrects and approves it before the customer sees it. It shares the keys, database and Claude account, and stays off until `KAAMYA_DATA_KEY` is set. See `docs/JYOTISH.md`.
+
 ## Why it's accurate
 
 | Layer | What it does | AI? |
@@ -21,7 +23,7 @@ The AI never calculates. It can only pass on what the engine returned. In review
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest                       # 60 tests
+python -m pytest                       # temporary SQLite file; set KAAMYA_TEST_DATABASE_URL to an empty Postgres to test there
 cp .env.example .env                   # add ANTHROPIC_API_KEY and the two Kaamya keys
 uvicorn app.main:app --port 8080       # API docs at /docs; set KAAMYA_ENABLE_DEMO=true for /demo
 ```
@@ -29,6 +31,7 @@ uvicorn app.main:app --port 8080       # API docs at /docs; set KAAMYA_ENABLE_DE
 ## Docs
 
 - `docs/INTEGRATION.md`: endpoints, flows, the webhook and the app/admin screens (for Vinay)
+- `docs/JYOTISH.md`: Jyotish setup, endpoints, statuses and webhooks; `docs/JYOTISH_PANDIT_GUIDE.md` is for testers
 - `docs/RULEBOOK.md`: every rule in plain words, for the senior pandit to sign off (regenerate with `python tools/gen_rulebook.py`)
 - `docs/SETUP.md`: Claude API account, costs, deployment, the beta → automatic plan
 - `validation/`: accuracy harness that compares the engine with your pandits' past muhurthams
@@ -37,6 +40,8 @@ uvicorn app.main:app --port 8080       # API docs at /docs; set KAAMYA_ENABLE_DE
 
 Birth details and the chat are deleted when the pandit approves, or after 48 h if the chat is abandoned. Only the final options (no date, time or place of birth) and anonymous accuracy counts are kept.
 
+Jyotish birth details, answers and drafts are encrypted, and deleted when the reading is delivered unless the customer saves the chart. Readings are kept 90 days. Claude gets the chart facts, answers and note, not the name or birth details, though a customer can still type a name in the note.
+
 ## Licences
 
-All dependencies are permissive (astronomy-engine MIT, FastAPI MIT, anthropic SDK MIT, timezonefinder MIT). No Swiss Ephemeris, so there is no AGPL obligation and no licence fee.
+All dependencies are permissive (astronomy-engine MIT, FastAPI MIT, anthropic SDK MIT, timezonefinder MIT, cryptography Apache-2.0/BSD). No Swiss Ephemeris, so there is no AGPL obligation and no licence fee.
